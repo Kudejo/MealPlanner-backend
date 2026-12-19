@@ -1,0 +1,29 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: meal-planner-api
+    runtime: node
+    # SQLite needs a persistent disk, which the free plan does not offer.
+    plan: 0.5c-512mb
+    # A disk attaches to a single instance.
+    numInstances: 1
+    # NODE_ENV=production would otherwise skip TypeScript and the type packages.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: meal-planner-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.21.0
+      - key: DATABASE_PATH
+        value: /var/data/meal-planner.db
+      - key: JWT_SECRET
+        generateValue: true
+      # Frontend URL, used in invite links. Render asks for it on first setup.
+      - key: APP_URL
+        sync: false
